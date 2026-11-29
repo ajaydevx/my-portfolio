@@ -135,10 +135,11 @@ void main() {
                    - uVelocity * (clamp(abs(height), 0.0, 1.2) * 0.015);
   vec2 uvG = zoomUv + baseOffset;
 
-  /* ─── 3. EXACT webgl.html BAYER PRINT (180 cells, 3 levels) ─── */
-  vec2  cellScale = vec2(180.0 * aspect, 180.0);
-  vec2  cellPx    = floor(uvG * cellScale);
-  vec2  cellUv    = (cellPx + 0.5) / cellScale;
+  /* ─── 3. CSS-LOCKED 8×8 BAYER PRINT (Exact 1:2 Ratio with Flood Grid) ─── */
+  float floodCellPx = (uResolution.x < 900.0 ? 6.0 : 8.0) * uDpr;
+  float heroCellPx  = floodCellPx * 0.4;
+  vec2  cellPx      = floor((uvG * uResolution) / heroCellPx);
+  vec2  cellUv      = (cellPx + 0.5) * heroCellPx / uResolution;
 
   // Chromatic dispersion across refracted Bayer cells
   vec3 cR = sampleCover(cellUv + baseOffset * dispAmt);
@@ -146,9 +147,14 @@ void main() {
   vec3 cB = sampleCover(cellUv - baseOffset * dispAmt);
   vec3 c  = vec3(cR.r, cG.g, cB.b);
 
-  float th     = bayer8x8(cellPx);
-  float levels = 3.0;
-  vec3 heroCol = clamp(floor(c * levels + th) / levels, 0.0, 1.0);
+  // Subtle contrast curve + plush heightfield bias so dots react to hover/press
+  c = clamp((c - 0.5) * 1.12 + 0.5 + clamp(height, -0.5, 1.0) * 0.14, 0.0, 1.0);
+
+  float th         = bayer8x8(cellPx);
+  float levels     = 3.0;
+  vec3  quantized  = clamp(floor(c * levels + th) / levels, 0.0, 1.0);
+  vec3  shadowTint = uMainColor * 0.22;
+  vec3  heroCol    = mix(shadowTint, vec3(1.0), quantized);
 
   /* ─── 4. STUDIO PLUSH LIGHTING (Key + Rim + Fresnel + Grain) ─── */
   if (plushFade > 0.001) {
@@ -183,7 +189,6 @@ void main() {
   heroCol    *= mix(0.92, 1.0, vig);
 
   /* ─── 5. SCROLL-DRIVEN BAYER PIXEL FLOOD ─── */
-  float floodCellPx  = (uResolution.x < 900.0 ? 8.0 : 10.0) * uDpr;
   vec2  pxCoord      = uv * uResolution;
   vec2  cellIdx      = floor(pxCoord / floodCellPx);
   vec2  cellLocal    = fract(pxCoord / floodCellPx) - 0.5;

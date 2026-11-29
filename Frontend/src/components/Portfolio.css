@@ -4,12 +4,12 @@
   min-height: 100svh;
   background: var(--bg-main);
   color: var(--ink);
-  padding: clamp(56px, 9vw, 110px) clamp(20px, 6vw, 72px) 120px;
+  padding: clamp(32px, 5vw, 56px) clamp(20px, 6vw, 72px) 96px;
   transition: background-color 0.45s ease, color 0.45s ease;
 }
 
 .container {
-  max-width: 1040px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -24,6 +24,58 @@
 .reveal.in {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ─── Top Navigation ─── */
+.pf-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 28px;
+  margin-bottom: clamp(48px, 8vw, 88px);
+  border-bottom: 1px solid var(--border);
+}
+
+.pf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pf-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.pf-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.pf-links a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.pf-links a:hover {
+  color: var(--ink);
+}
+
+/* ─── Hero Intro ─── */
+.pf-hero {
+  margin-bottom: clamp(64px, 10vw, 112px);
 }
 
 .eyebrow {
@@ -43,26 +95,124 @@
 }
 
 .hero-title {
-  font-size: clamp(2.6rem, 7.5vw, 5.6rem);
+  font-size: clamp(2.8rem, 7.5vw, 5.8rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 0.98;
+  line-height: 0.96;
   margin-bottom: 24px;
 }
 
 .hero-sub {
-  max-width: 600px;
+  max-width: 620px;
   font-size: clamp(1rem, 2vw, 1.22rem);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--ink-muted);
-  margin-bottom: 56px;
 }
 
+/* ─── Section Header ─── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ─── Selected Work Grid ─── */
+.pf-section {
+  margin-bottom: clamp(64px, 10vw, 104px);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.work-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.work-card:hover {
+  transform: translateY(-4px);
+}
+
+.work-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.work-arrow {
+  font-size: 16px;
+  color: var(--ink-muted);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.work-card:hover .work-arrow {
+  transform: translate(3px, -3px);
+  color: var(--ink);
+}
+
+.work-card h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+
+.work-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
+}
+
+.stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+/* ─── Capabilities Grid ─── */
 .grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
-  margin-bottom: 64px;
 }
 
 .card {
@@ -70,26 +220,18 @@
   border-radius: 20px;
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
 .card:hover {
   transform: translateY(-3px);
 }
 
-.card-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 12px;
-}
-
 .card h3 {
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  margin-top: 12px;
   margin-bottom: 8px;
 }
 
@@ -97,6 +239,59 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-muted);
+}
+
+/* ─── Contact & Footer ─── */
+.contact-box {
+  padding: clamp(28px, 5vw, 48px);
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.contact-box h2 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-top: 10px;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.contact-link:hover {
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.contact-link.primary {
+  background: var(--ink);
+  color: var(--bg-main);
+  border-color: transparent;
 }
 
 .footer-bar {
@@ -126,4 +321,10 @@
 .replay-btn:hover {
   opacity: 0.88;
   transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .pf-links {
+    display: none;
+  }
 }

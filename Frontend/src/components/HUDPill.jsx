@@ -5,10 +5,6 @@ export default function HUDPill({ hex, scrollPct, isSleeping }) {
 
   return (
     <div className="hud-pill">
-      <span className={`gpu-dot ${isSleeping ? 'sleeping' : ''}`} />
-      <span>{hex}</span>
-      <span>·</span>
-      <span>{formattedPct}</span>
     </div>
   );
 }
