@@ -1,0 +1,64 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  z-index: 10;
+  overflow: hidden;
+  background: #0b0b0e;
+  touch-action: none;
+}
+
+.stage.plush-cursor {
+  cursor: none;
+}
+
+.stage.scrollable {
+  touch-action: pan-y;
+  cursor: default;
+}
+
+.stage.passed {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.gl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle tactile custom cursor ring (from webgl.html) */
+.cursor-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.18s ease;
+  z-index: 3;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.cursor-ring.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cursor-ring.pressed {
+  transform: translate(-50%, -50%) scale(0.75);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
