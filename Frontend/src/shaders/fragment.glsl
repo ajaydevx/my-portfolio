@@ -1,10 +1,10 @@
-/*  Bayer Pixel Flood Portfolio Shader (webgl.html Plush + Bayer + Scroll Flood)
-    ───────────────────────────────────────────────────────────────────────────
-    • Exact webgl.html 180-cell 3-level Bayer ordered dithering
+/*  Bayer Pixel Flood Portfolio Shader (webgl.html Plush + 8×8 Bayer + Scroll Flood)
+    ─────────────────────────────────────────────────────────────────────────────────
+    • 180-cell 3-level 8×8 Bayer ordered dithering (64-step halftone gradients)
     • Exact webgl.html 3D Plush heightfield: cursor dome + 20-node trail + 4 ripples
     • Velocity-coupled optical lens refraction & chromatic dispersion
     • Studio key + rim + Fresnel + micro-velvet grain + vignette lighting
-    • Scroll-driven Bayer pixel flood from focal seed into solid theme color */
+    • Scroll-driven 8×8 Bayer pixel flood from focal seed into solid theme color */
 
 #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
@@ -28,26 +28,21 @@ uniform vec2  uVelocity;     // smoothed pointer velocity
 uniform vec4  uTrail[20];    // xy, strength, radius ×20
 uniform vec4  uRipples[4];   // xy, radius, strength ×4
 
-/* ─── Procedural 4×4 Bayer Matrix ─── */
-float bayer4x4(vec2 px) {
-  vec2 c = mod(floor(px), 4.0);
-  int idx = int(c.x) + int(c.y) * 4;
-  if (idx == 0)  return  0.5 / 16.0;
-  if (idx == 1)  return  8.5 / 16.0;
-  if (idx == 2)  return  2.5 / 16.0;
-  if (idx == 3)  return 10.5 / 16.0;
-  if (idx == 4)  return 12.5 / 16.0;
-  if (idx == 5)  return  4.5 / 16.0;
-  if (idx == 6)  return 14.5 / 16.0;
-  if (idx == 7)  return  6.5 / 16.0;
-  if (idx == 8)  return  3.5 / 16.0;
-  if (idx == 9)  return 11.5 / 16.0;
-  if (idx == 10) return  1.5 / 16.0;
-  if (idx == 11) return  9.5 / 16.0;
-  if (idx == 12) return 15.5 / 16.0;
-  if (idx == 13) return  7.5 / 16.0;
-  if (idx == 14) return 13.5 / 16.0;
-  return 5.5 / 16.0;
+/* ─── Procedural 8×8 Bayer Matrix (64 thresholds) ─── */
+float bayer2(vec2 p) {
+  vec2 c = mod(floor(p), 2.0);
+  if (c.y < 0.5) {
+    return c.x < 0.5 ? 0.0 : 2.0;
+  }
+  return c.x < 0.5 ? 3.0 : 1.0;
+}
+
+float bayer8x8(vec2 px) {
+  vec2 p = mod(floor(px), 8.0);
+  float b0 = bayer2(p);
+  float b1 = bayer2(floor(p * 0.5));
+  float b2 = bayer2(floor(p * 0.25));
+  return (16.0 * b0 + 4.0 * b1 + b2 + 0.5) / 64.0;
 }
 
 /* ─── Micro-fabric tactile grain ─── */
@@ -151,7 +146,7 @@ void main() {
   vec3 cB = sampleCover(cellUv - baseOffset * dispAmt);
   vec3 c  = vec3(cR.r, cG.g, cB.b);
 
-  float th     = bayer4x4(cellPx);
+  float th     = bayer8x8(cellPx);
   float levels = 3.0;
   vec3 heroCol = clamp(floor(c * levels + th) / levels, 0.0, 1.0);
 
@@ -202,7 +197,7 @@ void main() {
   float maxDist  = max(max(d00, d10), max(d01, d11));
   float normDist = distCell / max(maxDist, 0.001);
 
-  float floodBayer = bayer4x4(cellIdx);
+  float floodBayer = bayer8x8(cellIdx);
   float spread     = 0.36;
   float threshold  = normDist + floodBayer * spread;
 
