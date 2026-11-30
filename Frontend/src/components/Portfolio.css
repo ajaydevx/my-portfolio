@@ -5,7 +5,20 @@
   background: var(--bg-main);
   color: var(--ink);
   padding: clamp(32px, 5vw, 56px) clamp(20px, 6vw, 72px) 96px;
-  transition: background-color 0.45s ease, color 0.45s ease;
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.main-world.entered {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
 
 .container {

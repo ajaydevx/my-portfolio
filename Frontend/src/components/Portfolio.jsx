@@ -50,7 +50,7 @@ const CAPABILITIES = [
   },
 ];
 
-export default function Portfolio({ hex, onReplay }) {
+export default function Portfolio({ hex, scrollPct, onReplay }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export default function Portfolio({ hex, onReplay }) {
   }, []);
 
   return (
-    <main className="main-world">
+    <main className={`main-world${scrollPct >= 99 ? ' entered' : ''}`}>
       <div className="container" ref={containerRef}>
         <nav className="pf-nav reveal">
           <div className="pf-brand">

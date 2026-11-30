@@ -122,12 +122,9 @@ void main() {
 
   vec3 normal = normalize(vec3(-grad.x * 0.085, -grad.y * 0.085, 1.0));
 
-  /* ─── 2. OPTICAL LENS REFRACTION & CHROMATIC DISPERSION ─── */
-  vec2 zoomUv = mix(
-    uv,
-    uOrigin + (uv - uOrigin) * (1.0 - uScroll * 0.14),
-    smoothstep(0.0, 1.0, uScroll)
-  );
+  /* ─── 2. ACCELERATING ZOOM-INTO-PIXEL + CHROMATIC DISPERSION ─── */
+  float zoom   = 1.0 + pow(uScroll, 2.2) * 2.6;
+  vec2  zoomUv = uOrigin + (uv - uOrigin) / zoom;
 
   float refractAmt = 0.032;
   float dispAmt    = 0.09;
@@ -136,8 +133,8 @@ void main() {
   vec2 uvG = zoomUv + baseOffset;
 
   /* ─── 3. CSS-LOCKED 8×8 BAYER PRINT (Exact 1:2 Ratio with Flood Grid) ─── */
-  float floodCellPx = (uResolution.x < 900.0 ? 6.0 : 8.0) * uDpr;
-  float heroCellPx  = floodCellPx * 0.4;
+  float baseFloodPx = (uResolution.x < 900.0 ? 6.0 : 8.0) * uDpr;
+  float heroCellPx  = baseFloodPx * 0.4;
   vec2  cellPx      = floor((uvG * uResolution) / heroCellPx);
   vec2  cellUv      = (cellPx + 0.5) * heroCellPx / uResolution;
 
@@ -189,6 +186,7 @@ void main() {
   heroCol    *= mix(0.92, 1.0, vig);
 
   /* ─── 5. SCROLL-DRIVEN BAYER PIXEL FLOOD ─── */
+  float floodCellPx  = baseFloodPx * zoom;
   vec2  pxCoord      = uv * uResolution;
   vec2  cellIdx      = floor(pxCoord / floodCellPx);
   vec2  cellLocal    = fract(pxCoord / floodCellPx) - 0.5;

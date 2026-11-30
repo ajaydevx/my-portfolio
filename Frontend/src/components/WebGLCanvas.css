@@ -20,7 +20,7 @@
 
 .stage.passed {
   pointer-events: none;
-  opacity: 0;
+  visibility: hidden;
 }
 
 .gl-canvas {

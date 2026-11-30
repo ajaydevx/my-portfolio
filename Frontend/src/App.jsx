@@ -70,7 +70,7 @@ export default function App() {
 
       <ScrollRunway runwayRef={runwayRef} />
 
-      <Portfolio hex={themeInfo.hex} onReplay={handleReplay} />
+      <Portfolio hex={themeInfo.hex} scrollPct={hud.scrollPct} onReplay={handleReplay} />
     </>
   );
 }

@@ -30,6 +30,23 @@
   background: #71717a;
 }
 
+.hud-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hud-label {
+  letter-spacing: 0.08em;
+}
+
+.hud-sleep {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
 @media (max-width: 640px) {
   .hud-pill {
     bottom: 14px;
