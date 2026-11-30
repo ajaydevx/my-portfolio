@@ -27,6 +27,12 @@ export default function HeroOverlay({
           </button>
         </div>
       </div>
+
+      <div className="hero-center">
+        <h1 className="liquid-glass-title" data-text="PORTFOLIO">
+          PORTFOLIO
+        </h1>
+      </div>
     </header>
   );
 }

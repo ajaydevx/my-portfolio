@@ -11,11 +11,68 @@
 }
 
 .hero-top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ─── Centered Liquid Glass Portfolio Text (No Box/Button) ─── */
+.hero-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: 20px;
+}
+
+.liquid-glass-title {
+  position: relative;
+  margin: 0;
+  font-family: 'Clash Display', 'Inter', sans-serif;
+  font-size: clamp(2.5rem, 9vw, 6.8rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.28) 44%,
+    rgba(255, 255, 255, 0.12) 60%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.48);
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
+    drop-shadow(0 16px 38px rgba(0, 0, 0, 0.38));
+  user-select: none;
+}
+
+.liquid-glass-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    85% 65% at 28% 18%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(255, 255, 255, 0.35) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
 
 .brand-mark {
