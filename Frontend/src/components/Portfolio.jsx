@@ -88,22 +88,21 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
         </nav>
 
         <section className="pf-hero reveal">
-          <div className="eyebrow">
-            <span>Entered via pixel</span>
-            <span>·</span>
-            <span>{hex}</span>
-          </div>
           <h1 className="hero-title">
-            Ajay.
-            <br />
-            Creative Engineer.
+            I am a Full-Stack developer in Gujarat{' '}
+            <span className="inline-badge inline-flag" role="img" aria-label="India">
+              🇮🇳
+            </span>
+            , building and scaling web products using AI{' '}
+            <span className="inline-badge inline-sparkle" aria-hidden="true">
+              ✦
+            </span>{' '}
+            and{' '}
+            <span className="inline-badge inline-cmd" aria-hidden="true">
+              ⌘
+            </span>{' '}
+            modern stacks.
           </h1>
-          <p className="hero-sub">
-            Building expressive web experiences where custom GPU shaders meet
-            clean, high-craft React architecture. Every surface and ink tone on
-            this page adapted live to the opening artwork&apos;s dominant color
-            DNA — while the WebGL engine rests at 0% GPU.
-          </p>
         </section>
 
         <section id="work" className="pf-section reveal">
