@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import MascotBot from './MascotBot';
+import ArchitecturalBayerHero from './ArchitecturalBayerHero';
 import './Portfolio.css';
 
 const PROJECTS = [
@@ -53,6 +54,7 @@ const CAPABILITIES = [
 
 export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
   const containerRef = useRef(null);
+  const heroHostRef = useRef(null);
 
   useEffect(() => {
     const els = containerRef.current?.querySelectorAll('.reveal');
@@ -74,23 +76,33 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
   }, []);
 
   return (
-    <main className={`main-world${scrollPct >= 90 ? ' entered' : ''}`}>
-      <div className="container" ref={containerRef}>
-        <nav className="pf-nav">
-          <div className="pf-brand">
-            <span className="pf-swatch" />
-            <span>AJAY · {hex}</span>
-          </div>
-          <div className="pf-links">
-            <a href="#work">Work</a>
-            <a href="#capabilities">Capabilities</a>
-            <a href="#contact">Contact</a>
-          </div>
-        </nav>
+    <main
+      className={`main-world${scrollPct >= 90 ? ' entered' : ''} ${
+        isLight ? 'lower-black' : 'lower-white'
+      }`}
+      ref={containerRef}
+    >
+      <div className="pf-nav-wrap">
+        <div className="container">
+          <nav className="pf-nav">
+            <div className="pf-brand">
+              <span className="pf-swatch" />
+              <span>AJAY · {hex}</span>
+            </div>
+            <div className="pf-links">
+              <a href="#work">Work</a>
+              <a href="#capabilities">Capabilities</a>
+              <a href="#contact">Contact</a>
+            </div>
+          </nav>
+        </div>
+      </div>
 
-        <div className="pf-hero-pin">
-          <div className="pf-hero-stage">
-            <section className="pf-hero reveal">
+      <div className="pf-hero-pin">
+        <div className="pf-hero-stage">
+          <section className="pf-hero reveal" ref={heroHostRef}>
+            <ArchitecturalBayerHero hostRef={heroHostRef} hex={hex} isLight={isLight} />
+            <div className="container pf-hero-inner">
               <h1 className="hero-title">
                 I am a Full-Stack developer in Gujarat{' '}
                 <span className="inline-badge inline-flag" role="img" aria-label="India">
@@ -106,100 +118,104 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
                 </span>{' '}
                 modern stacks.
               </h1>
-              <MascotBot isLight={isLight} />
-            </section>
-          </div>
+            </div>
+            <MascotBot isLight={!isLight} />
+          </section>
         </div>
+      </div>
 
-        <section id="work" className="pf-section reveal">
-          <div className="section-head">
-            <span className="section-label">Selected Work</span>
-            <span className="section-label">01 — 04</span>
-          </div>
-          <div className="work-grid">
-            {PROJECTS.map((item) => (
-              <article className="work-card" key={item.id}>
-                <div>
-                  <div className="work-top">
-                    <span className="card-tag">
-                      {item.id} / {item.type}
-                    </span>
-                    <span className="work-arrow" aria-hidden="true">
-                      ↗
-                    </span>
+      <div className="pf-lower-world">
+        <div className="container">
+          <section id="work" className="pf-section reveal">
+            <div className="section-head">
+              <span className="section-label">Selected Work</span>
+              <span className="section-label">01 — 04</span>
+            </div>
+            <div className="work-grid">
+              {PROJECTS.map((item) => (
+                <article className="work-card" key={item.id}>
+                  <div>
+                    <div className="work-top">
+                      <span className="card-tag">
+                        {item.id} / {item.type}
+                      </span>
+                      <span className="work-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
                   </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-                <div className="stack-row">
-                  {item.stack.map((tech) => (
-                    <span className="stack-chip" key={tech}>
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                  <div className="stack-row">
+                    {item.stack.map((tech) => (
+                      <span className="stack-chip" key={tech}>
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-        <section id="capabilities" className="pf-section reveal">
-          <div className="section-head">
-            <span className="section-label">Capabilities</span>
-            <span className="section-label">Stack</span>
-          </div>
-          <div className="grid-cards">
-            {CAPABILITIES.map((cap) => (
-              <article className="card" key={cap.tag}>
-                <div className="card-tag">{cap.tag}</div>
-                <h3>{cap.title}</h3>
-                <p>{cap.desc}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+          <section id="capabilities" className="pf-section reveal">
+            <div className="section-head">
+              <span className="section-label">Capabilities</span>
+              <span className="section-label">Stack</span>
+            </div>
+            <div className="grid-cards">
+              {CAPABILITIES.map((cap) => (
+                <article className="card" key={cap.tag}>
+                  <div className="card-tag">{cap.tag}</div>
+                  <h3>{cap.title}</h3>
+                  <p>{cap.desc}</p>
+                </article>
+              ))}
+            </div>
+          </section>
 
-        <section id="contact" className="contact-box reveal">
-          <div>
-            <span className="section-label">Get in touch</span>
-            <h2>
-              Let&apos;s build something
-              <br />
-              tactile together.
-            </h2>
-          </div>
-          <div className="contact-actions">
-            <a
-              href="mailto:hello@ajay.dev"
-              className="contact-link primary"
-            >
-              Email Me ↗
-            </a>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
-              className="contact-link"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              className="contact-link"
-            >
-              LinkedIn
-            </a>
-          </div>
-        </section>
+          <section id="contact" className="contact-box reveal">
+            <div>
+              <span className="section-label">Get in touch</span>
+              <h2>
+                Let&apos;s build something
+                <br />
+                tactile together.
+              </h2>
+            </div>
+            <div className="contact-actions">
+              <a
+                href="mailto:hello@ajay.dev"
+                className="contact-link primary"
+              >
+                Email Me ↗
+              </a>
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noreferrer"
+                className="contact-link"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noreferrer"
+                className="contact-link"
+              >
+                LinkedIn
+              </a>
+            </div>
+          </section>
 
-        <footer className="footer-bar reveal">
-          <span>Scroll back up to reverse-dissolve into the Bayer hero.</span>
-          <button type="button" className="replay-btn" onClick={onReplay}>
-            Back to Pixel ↑
-          </button>
-        </footer>
+          <footer className="footer-bar reveal">
+            <span>Scroll back up to reverse-dissolve into the Bayer hero.</span>
+            <button type="button" className="replay-btn" onClick={onReplay}>
+              Back to Pixel ↑
+            </button>
+          </footer>
+        </div>
       </div>
     </main>
   );

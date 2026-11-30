@@ -4,7 +4,7 @@
   min-height: auto;
   background: var(--bg-main);
   color: var(--ink);
-  padding: clamp(12px, 2.5vw, 24px) clamp(20px, 6vw, 72px) 96px;
+  padding: 0;
   opacity: 0;
   transform: scale(0.95);
   pointer-events: none;
@@ -22,8 +22,9 @@
 }
 
 .container {
-  max-width: 1080px;
+  max-width: 1224px;
   margin: 0 auto;
+  padding: 0 clamp(20px, 6vw, 72px);
 }
 
 .reveal {
@@ -40,21 +41,25 @@
 }
 
 /* ─── Top Navigation ─── */
-.pf-nav {
+.pf-nav-wrap {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 25;
+  padding-top: clamp(12px, 2.5vw, 24px);
+  background: color-mix(in srgb, var(--bg-main) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background-color 0.45s ease;
+}
+
+.pf-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 0;
-  margin-bottom: 0;
+  padding: 14px 0 20px;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg-main) 82%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: background-color 0.45s ease, border-color 0.45s ease;
+  transition: border-color 0.45s ease;
 }
 
 .pf-brand {
@@ -93,11 +98,10 @@
   color: var(--ink);
 }
 
-/* ─── Hero Intro (Sticky Landing Buffer + Bottom Mascot) ─── */
+/* ─── Hero Intro (Architectural Bayer Canvas + Sticky Landing Buffer + Mascot) ─── */
 .pf-hero-pin {
   position: relative;
   height: calc(135svh - 76px);
-  margin-bottom: clamp(48px, 8vw, 96px);
 }
 
 .pf-hero-stage {
@@ -112,7 +116,53 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   padding: 24px 0 165px;
+}
+
+.arch-bayer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.pf-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ─── Seamless Editorial Continuation (White on Dark Hero / Black on White Hero) ─── */
+.pf-lower-world {
+  position: relative;
+  z-index: 4;
+  padding: clamp(56px, 8vw, 96px) 0 96px;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.main-world.lower-white .pf-lower-world {
+  --bg-main: #ffffff;
+  --ink: #0f172a;
+  --ink-muted: #64748b;
+  --surface: rgba(15, 23, 42, 0.04);
+  --border: rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.main-world.lower-black .pf-lower-world {
+  --bg-main: #06070a;
+  --ink: #f5f5f7;
+  --ink-muted: rgba(245, 245, 247, 0.68);
+  --surface: rgba(255, 255, 255, 0.065);
+  --border: rgba(255, 255, 255, 0.15);
+  background: #06070a;
+  color: var(--ink);
 }
 
 .mascot-dock {
@@ -401,7 +451,6 @@
 
   .pf-hero-pin {
     height: calc(130svh - 64px);
-    margin-bottom: 48px;
   }
 
   .pf-hero-stage {
