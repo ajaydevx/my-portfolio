@@ -34,8 +34,8 @@ export default function App() {
   const handleEnterPortfolio = useCallback(() => {
     const runwayEl = runwayRef.current;
     const targetY = runwayEl
-      ? runwayEl.offsetHeight - window.innerHeight * 0.25
-      : window.innerHeight * 1.5;
+      ? runwayEl.offsetHeight
+      : window.innerHeight * 0.75;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }, []);
 

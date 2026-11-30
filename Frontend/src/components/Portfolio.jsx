@@ -74,7 +74,7 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
   }, []);
 
   return (
-    <main className={`main-world${scrollPct >= 70 ? ' entered' : ''}`}>
+    <main className={`main-world${scrollPct >= 90 ? ' entered' : ''}`}>
       <div className="container" ref={containerRef}>
         <nav className="pf-nav">
           <div className="pf-brand">
@@ -88,24 +88,28 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
           </div>
         </nav>
 
-        <section className="pf-hero reveal">
-          <h1 className="hero-title">
-            I am a Full-Stack developer in Gujarat{' '}
-            <span className="inline-badge inline-flag" role="img" aria-label="India">
-              🇮🇳
-            </span>
-            , building and scaling web products using AI{' '}
-            <span className="inline-badge inline-sparkle" aria-hidden="true">
-              ✦
-            </span>{' '}
-            and{' '}
-            <span className="inline-badge inline-cmd" aria-hidden="true">
-              ⌘
-            </span>{' '}
-            modern stacks.
-          </h1>
-          <MascotBot isLight={isLight} />
-        </section>
+        <div className="pf-hero-pin">
+          <div className="pf-hero-stage">
+            <section className="pf-hero reveal">
+              <h1 className="hero-title">
+                I am a Full-Stack developer in Gujarat{' '}
+                <span className="inline-badge inline-flag" role="img" aria-label="India">
+                  🇮🇳
+                </span>
+                , building and scaling web products using AI{' '}
+                <span className="inline-badge inline-sparkle" aria-hidden="true">
+                  ✦
+                </span>{' '}
+                and{' '}
+                <span className="inline-badge inline-cmd" aria-hidden="true">
+                  ⌘
+                </span>{' '}
+                modern stacks.
+              </h1>
+              <MascotBot isLight={isLight} />
+            </section>
+          </div>
+        </div>
 
         <section id="work" className="pf-section reveal">
           <div className="section-head">

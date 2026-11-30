@@ -204,8 +204,8 @@ export default function WebGLCanvas({
 
     function computeScrollProgress() {
       const runwayEl = latestRef.current.runwayRef?.current;
-      const runwayHeight = runwayEl ? runwayEl.offsetHeight : window.innerHeight * 1.75;
-      const maxScroll = Math.max(1, (runwayHeight - window.innerHeight) * 0.85);
+      const runwayHeight = runwayEl ? runwayEl.offsetHeight : window.innerHeight * 0.75;
+      const maxScroll = Math.max(1, runwayHeight * 0.92);
       return Math.max(0, Math.min(1, window.scrollY / maxScroll));
     }
 
