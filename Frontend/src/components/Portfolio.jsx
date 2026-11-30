@@ -73,9 +73,9 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
   }, []);
 
   return (
-    <main className={`main-world${scrollPct >= 99 ? ' entered' : ''}`}>
+    <main className={`main-world${scrollPct >= 70 ? ' entered' : ''}`}>
       <div className="container" ref={containerRef}>
-        <nav className="pf-nav reveal">
+        <nav className="pf-nav">
           <div className="pf-brand">
             <span className="pf-swatch" />
             <span>AJAY · {hex}</span>

@@ -1,10 +1,10 @@
 .main-world {
   position: relative;
   z-index: 30;
-  min-height: 100svh;
+  min-height: auto;
   background: var(--bg-main);
   color: var(--ink);
-  padding: clamp(32px, 5vw, 56px) clamp(20px, 6vw, 72px) 96px;
+  padding: clamp(12px, 2.5vw, 24px) clamp(20px, 6vw, 72px) 96px;
   opacity: 0;
   transform: scale(0.95);
   pointer-events: none;
@@ -13,6 +13,7 @@
     color 0.45s ease,
     opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: -100vh;
 }
 
 .main-world.entered {
@@ -28,7 +29,7 @@
 
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(10px);
   transition:
     opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
@@ -41,13 +42,20 @@
 
 /* ─── Top Navigation ─── */
 .pf-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 28px;
-  margin-bottom: clamp(48px, 8vw, 88px);
+  padding: 20px 0;
+  margin-bottom: clamp(40px, 7vw, 76px);
   border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-main) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background-color 0.45s ease, border-color 0.45s ease;
 }
 
 .pf-brand {
