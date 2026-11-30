@@ -50,6 +50,7 @@ export default function WebGLCanvas({
     mainRgb: [14 / 255, 17 / 255, 22 / 255],
     originUv: [0.5, 0.48],
     currentHex: '#0E1116',
+    isLight: false,
     lastPct: -1,
     lastSleeping: false,
     wake: () => {},
@@ -182,10 +183,12 @@ export default function WebGLCanvas({
       eng.currentHex = hex;
       const theme = applyAdaptiveTheme(r, g, b);
       eng.mainRgb = theme.rgbNorm;
+      eng.isLight = theme.isLight;
 
       latestRef.current.onThemeChange({
         hex,
         seedLabel: `SEED PIXEL · ${hex}`,
+        isLight: theme.isLight,
       });
       wake();
     }
@@ -287,6 +290,7 @@ export default function WebGLCanvas({
       latestRef.current.onThemeChange({
         hex: eng.currentHex,
         seedLabel: `CUSTOM SEED · ${eng.currentHex}`,
+        isLight: eng.isLight,
       });
       wake();
     };

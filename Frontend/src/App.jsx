@@ -16,6 +16,7 @@ export default function App() {
   const [themeInfo, setThemeInfo] = useState({
     hex: '#0E1116',
     seedLabel: 'SEED PIXEL · AUTO DOMINANT',
+    isLight: false,
   });
   const [hud, setHud] = useState({
     scrollPct: 0,
@@ -70,7 +71,12 @@ export default function App() {
 
       <ScrollRunway runwayRef={runwayRef} />
 
-      <Portfolio hex={themeInfo.hex} scrollPct={hud.scrollPct} onReplay={handleReplay} />
+      <Portfolio
+        hex={themeInfo.hex}
+        isLight={themeInfo.isLight}
+        scrollPct={hud.scrollPct}
+        onReplay={handleReplay}
+      />
     </>
   );
 }

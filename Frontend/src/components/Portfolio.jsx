@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import MascotBot from './MascotBot';
 import './Portfolio.css';
 
 const PROJECTS = [
@@ -50,7 +51,7 @@ const CAPABILITIES = [
   },
 ];
 
-export default function Portfolio({ hex, scrollPct, onReplay }) {
+export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -103,6 +104,7 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
             </span>{' '}
             modern stacks.
           </h1>
+          <MascotBot isLight={isLight} />
         </section>
 
         <section id="work" className="pf-section reveal">

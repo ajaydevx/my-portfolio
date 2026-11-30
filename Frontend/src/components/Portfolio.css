@@ -50,7 +50,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 0;
-  margin-bottom: clamp(40px, 7vw, 76px);
+  margin-bottom: 0;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-main) 82%, transparent);
   backdrop-filter: blur(14px);
@@ -94,14 +94,38 @@
   color: var(--ink);
 }
 
-/* ─── Hero Intro (Editorial Typography) ─── */
+/* ─── Hero Intro (Editorial Typography + Bottom Mascot) ─── */
 .pf-hero {
+  position: relative;
+  min-height: calc(100svh - 86px);
   display: flex;
+  align-items: center;
   justify-content: center;
+  padding: 24px 0 165px;
   margin-bottom: clamp(64px, 10vw, 112px);
 }
 
+.mascot-dock {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(220px, 24vw, 310px);
+  height: calc(clamp(220px, 24vw, 310px) * 0.58);
+  z-index: 5;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-dock canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hero-title {
+  padding-top: 100px;
   max-width: 900px;
   font-family: 'Instrument Serif', Georgia, serif;
   font-size: clamp(24px, 4vw, 72px);
@@ -363,5 +387,15 @@
 @media (max-width: 640px) {
   .pf-links {
     display: none;
+  }
+
+  .pf-hero {
+    min-height: calc(100svh - 72px);
+    padding: 16px 0 140px;
+  }
+
+  .mascot-dock {
+    width: clamp(185px, 52vw, 245px);
+    height: calc(clamp(185px, 52vw, 245px) * 0.58);
   }
 }
