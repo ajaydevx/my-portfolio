@@ -58,20 +58,26 @@
   padding-top: clamp(14px, 2.5vw, 22px);
 }
 
-.pf-brand,
+.pf-brand-group,
 .pf-links,
 .pf-action {
   pointer-events: auto;
 }
 
-.pf-brand {
+.pf-brand-group {
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pf-brand {
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   border: none;
-  padding: 6px 4px;
+  padding: 6px 2px;
   cursor: pointer;
   color: #ffffff;
   font-family: 'JetBrains Mono', monospace;
@@ -86,13 +92,45 @@
   opacity: 0.8;
 }
 
-.pf-swatch {
-  width: 10px;
-  height: 10px;
+.pf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.pf-status-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pf-live-dot {
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+  animation: livePulse 2s ease-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
 }
 
 .pf-links {
@@ -157,9 +195,8 @@
   color: #0f172a;
 }
 
-.pf-nav-wrap.over-light .pf-swatch {
-  background: var(--bg-main);
-  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14);
+.pf-nav-wrap.over-light .pf-status {
+  color: rgba(15, 23, 42, 0.72);
 }
 
 .pf-nav-wrap.over-light .pf-links {
@@ -253,8 +290,8 @@
   font-family: 'Parabole', 'Instrument Serif', Georgia, serif;
   font-size: clamp(24px, 4vw, 72px);
   font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -1.8px;
+  line-height: 1.02;
+  letter-spacing: -4px;
   text-align: center;
   color: var(--ink);
 }
@@ -507,7 +544,18 @@
   transform: translateY(-1px);
 }
 
+@media (max-width: 1120px) {
+  .pf-status-loc,
+  .pf-status-sep {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
+  .pf-status {
+    display: none;
+  }
+
   .pf-nav {
     grid-template-columns: auto 1fr;
     gap: 10px;

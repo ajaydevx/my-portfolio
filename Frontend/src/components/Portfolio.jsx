@@ -52,12 +52,29 @@ const CAPABILITIES = [
   },
 ];
 
+function getIstTime() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+}
+
 export default function Portfolio({ hex, scrollPct, onReplay }) {
   const containerRef = useRef(null);
   const heroHostRef = useRef(null);
   const lowerRef = useRef(null);
   const [activeNav, setActiveNav] = useState('home');
   const [navOverLight, setNavOverLight] = useState(false);
+  const [istTime, setIstTime] = useState(getIstTime);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setIstTime(getIstTime());
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const els = containerRef.current?.querySelectorAll('.reveal');
@@ -126,15 +143,29 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
       <div className={`pf-nav-wrap${navOverLight ? ' over-light' : ''}`}>
         <div className="container">
           <nav className="pf-nav" aria-label="Primary">
-            <button
-              type="button"
-              className="pf-brand"
-              onClick={onReplay}
-              title={`Back to Bayer Hero (${hex})`}
-            >
-              <span className="pf-swatch" />
-              <span>AJAY</span>
-            </button>
+            <div className="pf-brand-group">
+              <button
+                type="button"
+                className="pf-brand"
+                onClick={onReplay}
+                title={`Back to Bayer Hero (${hex})`}
+              >
+                <span>AJAY</span>
+              </button>
+
+              <div className="pf-status" aria-label="Location and availability">
+                <span className="pf-status-loc">
+                  VADODARA, IN · {istTime} IST
+                </span>
+                <span className="pf-status-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="pf-status-avail">
+                  <span className="pf-live-dot" aria-hidden="true" />
+                  <span>OPEN TO ROLES</span>
+                </span>
+              </div>
+            </div>
 
             <div className="pf-links">
               <a
@@ -177,8 +208,7 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
             <ArchitecturalBayerHero hostRef={heroHostRef} hex={hex} />
             <div className="container pf-hero-inner">
               <h1 className="hero-title">
-                I am a Full-Stack developer in Gujarat
-                , building and scaling web products using AI and modern stacks.
+                I am a Full-Stack developer in Gujarat, building and scaling web products using AI and modern stacks.
               </h1>
             </div>
             <MascotBot isLight />
