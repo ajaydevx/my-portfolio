@@ -10,36 +10,76 @@ export function toHex(r, g, b) {
   );
 }
 
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+
+  if (max === min) {
+    return [0, 0, l * 100];
+  }
+
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+
+  return [h * 60, s * 100, l * 100];
+}
+
+function hslToHex(h, s, l) {
+  const sn = s / 100;
+  const ln = l / 100;
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = ln - c / 2;
+
+  let r;
+  let g;
+  let b;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+
+  return toHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
 /**
- * Computes WCAG relative luminance and applies adaptive CSS variables
- * so text, cards, and borders always stay crisp over any extracted color.
+ * Perceptual Color-Theory Theme Engine:
+ * Clamps lightness L into [16%, 42%] while preserving hue & chroma so even
+ * pure-white or pure-black images produce a rich architectural tone that
+ * dissolves cleanly upward from #FFFFFF without white-on-white collapse.
  */
 export function applyAdaptiveTheme(r, g, b) {
-  const hex = toHex(r, g, b);
-  const lin = [r, g, b].map((c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  });
-  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  const isLight = lum > 0.34;
+  const [rawH, rawS, rawL] = rgbToHsl(r, g, b);
+  const isNeutral = rawS < 8;
+  const h = isNeutral ? 218 : rawH;
+  const s = isNeutral ? 24 : Math.max(24, Math.min(72, rawS));
+  const l = Math.max(16, Math.min(42, rawL));
+
+  const hex = hslToHex(h, s, l);
+  const clean = hex.replace('#', '');
+  const num = parseInt(clean, 16);
+  const cr = (num >> 16) & 255;
+  const cg = (num >> 8) & 255;
+  const cb = num & 255;
 
   const root = document.documentElement.style;
   root.setProperty('--bg-main', hex);
-  root.setProperty('--ink', isLight ? '#111114' : '#F5F5F7');
-  root.setProperty(
-    '--ink-muted',
-    isLight ? 'rgba(17, 17, 20, 0.68)' : 'rgba(245, 245, 247, 0.66)'
-  );
-  root.setProperty(
-    '--surface',
-    isLight ? 'rgba(17, 17, 20, 0.055)' : 'rgba(255, 255, 255, 0.065)'
-  );
-  root.setProperty(
-    '--border',
-    isLight ? 'rgba(17, 17, 20, 0.14)' : 'rgba(255, 255, 255, 0.15)'
-  );
+  root.setProperty('--ink', '#F5F5F7');
+  root.setProperty('--ink-muted', 'rgba(245, 245, 247, 0.72)');
+  root.setProperty('--surface', 'rgba(255, 255, 255, 0.07)');
+  root.setProperty('--border', 'rgba(255, 255, 255, 0.16)');
 
-  return { hex, rgbNorm: [r / 255, g / 255, b / 255], isLight };
+  return { hex, rgbNorm: [cr / 255, cg / 255, cb / 255], isLight: false };
 }
 
 /**
@@ -71,7 +111,9 @@ export function extractDominantColorAndSeed(imgSource) {
 
     const maxC = Math.max(r, g, b);
     const minC = Math.min(r, g, b);
-    const satBoost = 1.0 + ((maxC - minC) / 255) * 0.45;
+    const lumNorm = (maxC + minC) / 510;
+    const whitePenalty = lumNorm > 0.78 ? 0.35 : 1.0;
+    const satBoost = (1.0 + ((maxC - minC) / 255) * 0.65) * whitePenalty;
 
     entry.count += satBoost;
     entry.r += r * satBoost;

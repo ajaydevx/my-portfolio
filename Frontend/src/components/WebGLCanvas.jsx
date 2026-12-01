@@ -178,16 +178,16 @@ export default function WebGLCanvas({
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off);
 
-      const { r, g, b, hex, originUv } = extractDominantColorAndSeed(off);
+      const { r, g, b, originUv } = extractDominantColorAndSeed(off);
       eng.originUv = originUv;
-      eng.currentHex = hex;
       const theme = applyAdaptiveTheme(r, g, b);
+      eng.currentHex = theme.hex;
       eng.mainRgb = theme.rgbNorm;
       eng.isLight = theme.isLight;
 
       latestRef.current.onThemeChange({
-        hex,
-        seedLabel: `SEED PIXEL · ${hex}`,
+        hex: theme.hex,
+        seedLabel: `SEED PIXEL · ${theme.hex}`,
         isLight: theme.isLight,
       });
       wake();

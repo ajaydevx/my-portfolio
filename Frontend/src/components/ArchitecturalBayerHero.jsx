@@ -105,51 +105,37 @@ function parseHexNorm(hex) {
   ];
 }
 
-function buildPalette(hex, isLight) {
+function buildPalette(hex) {
   const [r, g, b] = parseHexNorm(hex);
 
-  if (!isLight) {
-    // Dark/Saturated Hero -> Seamless #FFFFFF White bottom dissolve
-    return {
-      deep: [r, g, b],
-      mid: [
-        Math.min(1, r * 1.45 + 0.12),
-        Math.min(1, g * 1.45 + 0.14),
-        Math.min(1, b * 1.45 + 0.18),
-      ],
-      glow: [
-        Math.min(1, r * 1.75 + 0.28),
-        Math.min(1, g * 1.75 + 0.30),
-        Math.min(1, b * 1.75 + 0.36),
-      ],
-      bottom: [1.0, 1.0, 1.0],
-    };
-  }
-
-  // Option 1: Light/White Hero -> Seamless #06070A Obsidian Black bottom dissolve
+  // Always dissolve cleanly into pure #FFFFFF white for airy architectural contrast
   return {
     deep: [r, g, b],
     mid: [
-      Math.max(0.16, r * 0.62),
-      Math.max(0.18, g * 0.64),
-      Math.max(0.22, b * 0.68),
+      Math.min(1, r * 1.48 + 0.12),
+      Math.min(1, g * 1.48 + 0.14),
+      Math.min(1, b * 1.48 + 0.18),
     ],
-    glow: [1.0, 1.0, 1.0],
-    bottom: [6 / 255, 7 / 255, 10 / 255],
+    glow: [
+      Math.min(1, r * 1.8 + 0.28),
+      Math.min(1, g * 1.8 + 0.30),
+      Math.min(1, b * 1.8 + 0.36),
+    ],
+    bottom: [1.0, 1.0, 1.0],
   };
 }
 
-export default function ArchitecturalBayerHero({ hostRef, hex, isLight }) {
+export default function ArchitecturalBayerHero({ hostRef, hex }) {
   const canvasRef = useRef(null);
   const stateRef = useRef({
-    palette: buildPalette(hex, isLight),
+    palette: buildPalette(hex),
     wake: () => {},
   });
 
   useEffect(() => {
-    stateRef.current.palette = buildPalette(hex, isLight);
+    stateRef.current.palette = buildPalette(hex);
     stateRef.current.wake();
-  }, [hex, isLight]);
+  }, [hex]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

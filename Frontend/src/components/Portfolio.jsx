@@ -52,7 +52,7 @@ const CAPABILITIES = [
   },
 ];
 
-export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
+export default function Portfolio({ hex, scrollPct, onReplay }) {
   const containerRef = useRef(null);
   const heroHostRef = useRef(null);
 
@@ -77,9 +77,7 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
 
   return (
     <main
-      className={`main-world${scrollPct >= 90 ? ' entered' : ''} ${
-        isLight ? 'lower-black' : 'lower-white'
-      }`}
+      className={`main-world${scrollPct >= 90 ? ' entered' : ''} lower-white`}
       ref={containerRef}
     >
       <div className="pf-nav-wrap">
@@ -101,7 +99,7 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
       <div className="pf-hero-pin">
         <div className="pf-hero-stage">
           <section className="pf-hero reveal" ref={heroHostRef}>
-            <ArchitecturalBayerHero hostRef={heroHostRef} hex={hex} isLight={isLight} />
+            <ArchitecturalBayerHero hostRef={heroHostRef} hex={hex} />
             <div className="container pf-hero-inner">
               <h1 className="hero-title">
                 I am a Full-Stack developer in Gujarat{' '}
@@ -119,7 +117,7 @@ export default function Portfolio({ hex, isLight, scrollPct, onReplay }) {
                 modern stacks.
               </h1>
             </div>
-            <MascotBot isLight={!isLight} />
+            <MascotBot isLight />
           </section>
         </div>
       </div>
