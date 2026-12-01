@@ -68,8 +68,8 @@ const FS_SOURCE = `
     bottomDissolve = pow(bottomDissolve, 1.25);
     col = mix(col, uBottomCol, bottomDissolve);
 
-    // Micro-tile structural modulation (fades cleanly at both top & bottom seams)
-    float structFade = (1.0 - smoothstep(0.28, 0.04, y)) * smoothstep(1.0, 0.90, y);
+    // Micro-tile structural modulation (reaches behind transparent navbar)
+    float structFade = (1.0 - smoothstep(0.28, 0.04, y)) * smoothstep(1.0, 0.97, y);
     col += (cellStruct + crossAccent - 0.06) * structFade;
 
     // 4. Crisp 8x8 Ordered Bayer Dither Quantization

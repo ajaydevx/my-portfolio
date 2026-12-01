@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MascotBot from './MascotBot';
 import ArchitecturalBayerHero from './ArchitecturalBayerHero';
 import './Portfolio.css';
@@ -55,6 +55,9 @@ const CAPABILITIES = [
 export default function Portfolio({ hex, scrollPct, onReplay }) {
   const containerRef = useRef(null);
   const heroHostRef = useRef(null);
+  const lowerRef = useRef(null);
+  const [activeNav, setActiveNav] = useState('home');
+  const [navOverLight, setNavOverLight] = useState(false);
 
   useEffect(() => {
     const els = containerRef.current?.querySelectorAll('.reveal');
@@ -75,46 +78,107 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const ids = ['home', 'work', 'capabilities', 'contact'];
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (!sections.length) return;
+
+    const navIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0 }
+    );
+
+    sections.forEach((sec) => navIo.observe(sec));
+    return () => navIo.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const lowerEl = lowerRef.current;
+    if (!lowerEl) return;
+
+    const check = () => {
+      const rect = lowerEl.getBoundingClientRect();
+      setNavOverLight(rect.top <= 64);
+    };
+
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
   return (
     <main
       className={`main-world${scrollPct >= 90 ? ' entered' : ''} lower-white`}
       ref={containerRef}
     >
-      <div className="pf-nav-wrap">
+      <div className={`pf-nav-wrap${navOverLight ? ' over-light' : ''}`}>
         <div className="container">
-          <nav className="pf-nav">
-            <div className="pf-brand">
+          <nav className="pf-nav" aria-label="Primary">
+            <button
+              type="button"
+              className="pf-brand"
+              onClick={onReplay}
+              title={`Back to Bayer Hero (${hex})`}
+            >
               <span className="pf-swatch" />
-              <span>AJAY · {hex}</span>
-            </div>
+              <span>AJAY</span>
+            </button>
+
             <div className="pf-links">
-              <a href="#work">Work</a>
-              <a href="#capabilities">Capabilities</a>
-              <a href="#contact">Contact</a>
+              <a
+                href="#home"
+                className={activeNav === 'home' ? 'is-active' : ''}
+              >
+                Home
+              </a>
+              <a
+                href="#work"
+                className={activeNav === 'work' ? 'is-active' : ''}
+              >
+                Work
+              </a>
+              <a
+                href="#capabilities"
+                className={activeNav === 'capabilities' ? 'is-active' : ''}
+              >
+                Stack
+              </a>
+              <a
+                href="#contact"
+                className={activeNav === 'contact' ? 'is-active' : ''}
+              >
+                Contact
+              </a>
             </div>
+
+            <a href="#contact" className="pf-action">
+              <span>Let&apos;s Talk</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </nav>
         </div>
       </div>
 
-      <div className="pf-hero-pin">
+      <div id="home" className="pf-hero-pin">
         <div className="pf-hero-stage">
           <section className="pf-hero reveal" ref={heroHostRef}>
             <ArchitecturalBayerHero hostRef={heroHostRef} hex={hex} />
             <div className="container pf-hero-inner">
               <h1 className="hero-title">
-                I am a Full-Stack developer in Gujarat{' '}
-                <span className="inline-badge inline-flag" role="img" aria-label="India">
-                  🇮🇳
-                </span>
-                , building and scaling web products using AI{' '}
-                <span className="inline-badge inline-sparkle" aria-hidden="true">
-                  ✦
-                </span>{' '}
-                and{' '}
-                <span className="inline-badge inline-cmd" aria-hidden="true">
-                  ⌘
-                </span>{' '}
-                modern stacks.
+                I am a Full-Stack developer in Gujarat
+                , building and scaling web products using AI and modern stacks.
               </h1>
             </div>
             <MascotBot isLight />
@@ -122,7 +186,7 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
         </div>
       </div>
 
-      <div className="pf-lower-world">
+      <div className="pf-lower-world" ref={lowerRef}>
         <div className="container">
           <section id="work" className="pf-section reveal">
             <div className="section-head">
