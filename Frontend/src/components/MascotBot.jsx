@@ -15,11 +15,13 @@ const FS_SOURCE = `
   varying vec2 vUv;
 
   uniform float uBlink;     // 0.0 = open, 1.0 = closed
+  uniform float uHappy;     // 0.0 = normal, 1.0 = happy ^ ^ crescent squint
   uniform vec2  uLook;      // -1..+1 cursor direction
   uniform float uPeek;      // 0.0 = 60% peek, 1.0 = hover peek higher
   uniform float uHover;     // 0.0..1.0 hover excitement
   uniform float uSquish;    // click bounce
-  uniform float uLightHero; // 1.0 = black text (dark bot), 0.0 = white text (light bot)
+  uniform float uLightHero; // 1.0 = dark bot on light surface, 0.0 = light bot
+  uniform vec3  uThemeTint; // extracted hero color for 20% dynamic tint
   uniform vec2  uGrid;      // 8x8 Bayer pixel grid
 
   float bayer8x8(vec2 px) {
@@ -33,6 +35,17 @@ const FS_SOURCE = `
   float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+  }
+
+  // Upward-curving crescent ^ eye SDF
+  float sdHappyArc(vec2 pEye) {
+    float sc = 0.72;
+    float cc = 0.694;
+    vec2 ap = vec2(abs(pEye.x), -pEye.y + 0.055);
+    float d = (sc * ap.x > cc * ap.y)
+      ? length(ap - vec2(sc, cc) * 0.13)
+      : abs(length(ap) - 0.13);
+    return d - 0.028;
   }
 
   // 8-Lobe Scalloped Cloud/Flower Silhouette
@@ -59,7 +72,6 @@ const FS_SOURCE = `
       mix(-0.80, 0.13, uv.y) + peekLift
     );
 
-    // Subtle head tilt toward cursor + playful hover perk
     float tilt = uLook.x * (0.075 + uHover * 0.04);
     float ct = cos(tilt), st = sin(tilt);
     p = mat2(ct, -st, st, ct) * p;
@@ -73,7 +85,7 @@ const FS_SOURCE = `
       return;
     }
 
-    // 3D Dome shading adapted to current Hero text color
+    // 3D Dome shading + 20% dynamic hero theme tint
     float dome = clamp(1.0 - length(p - vec2(-0.18, -0.34)) * 0.95, 0.0, 1.0);
     float rim  = smoothstep(-0.14, 0.0, dBody);
 
@@ -84,7 +96,10 @@ const FS_SOURCE = `
     vec3 lightBody = vec3(lightLum * 0.99, lightLum * 0.99, lightLum * 0.97);
     vec3 col = mix(lightBody, darkBody, uLightHero);
 
-    // Twin capsule eyes + full cursor tracking pupils
+    vec3 tintedShade = uThemeTint * (0.42 + dome * 0.72 - rim * 0.12);
+    col = mix(col, tintedShade, 0.20);
+
+    // Twin capsule eyes morphing into happy ^ ^ crescent squint on click
     vec2 eyeShift = vec2(uLook.x * 0.045, -0.15 + uLook.y * 0.035);
     vec2 leftEyeCenter  = vec2(-0.146, 0.0) + eyeShift;
     vec2 rightEyeCenter = vec2( 0.146, 0.0) + eyeShift;
@@ -93,13 +108,20 @@ const FS_SOURCE = `
     float eyeHalfW = 0.148;
     float eyeRad   = min(eyeHalfW, eyeHalfH) * 0.96;
 
-    float dEyeL = sdRoundBox(p - leftEyeCenter,  vec2(eyeHalfW, eyeHalfH), eyeRad);
-    float dEyeR = sdRoundBox(p - rightEyeCenter, vec2(eyeHalfW, eyeHalfH), eyeRad);
-    float dEyes = min(dEyeL, dEyeR);
+    float dCapL = sdRoundBox(p - leftEyeCenter,  vec2(eyeHalfW, eyeHalfH), eyeRad);
+    float dCapR = sdRoundBox(p - rightEyeCenter, vec2(eyeHalfW, eyeHalfH), eyeRad);
+    float dCapEyes = min(dCapL, dCapR);
+
+    float dHappyL = sdHappyArc(p - leftEyeCenter);
+    float dHappyR = sdHappyArc(p - rightEyeCenter);
+    float dHappyEyes = min(dHappyL, dHappyR);
+
+    float dEyes = mix(dCapEyes, dHappyEyes, uHappy);
 
     vec2 pupilOffset = vec2(uLook.x * 0.078, uLook.y * 0.095);
     float basePupilR = mix(0.072, 0.082, uHover);
-    float pupilR = mix(basePupilR, 0.0, smoothstep(0.35, 0.85, uBlink));
+    float pupilHide  = max(smoothstep(0.35, 0.85, uBlink), smoothstep(0.15, 0.6, uHappy));
+    float pupilR = mix(basePupilR, 0.0, pupilHide);
     float dPupilL = length(p - (leftEyeCenter  + pupilOffset)) - pupilR;
     float dPupilR = length(p - (rightEyeCenter + pupilOffset)) - pupilR;
     float dPupils = min(dPupilL, dPupilR);
@@ -123,18 +145,39 @@ const FS_SOURCE = `
   }
 `;
 
-export default function MascotBot({ isLight }) {
+function parseHexNorm(hex) {
+  const clean = (hex || '#1E293B').replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean.padEnd(6, '0');
+  const num = parseInt(full, 16);
+  return [
+    ((num >> 16) & 255) / 255,
+    ((num >> 8) & 255) / 255,
+    (num & 255) / 255,
+  ];
+}
+
+export default function MascotBot({ isLight, hex, onShuffle }) {
   const dockRef = useRef(null);
   const canvasRef = useRef(null);
   const stateRef = useRef({
     isLight,
+    themeTint: parseHexNorm(hex),
+    onShuffle,
     wake: () => {},
   });
 
   useEffect(() => {
     stateRef.current.isLight = isLight;
+    stateRef.current.themeTint = parseHexNorm(hex);
+    stateRef.current.onShuffle = onShuffle;
     stateRef.current.wake();
-  }, [isLight]);
+  }, [isLight, hex, onShuffle]);
 
   useEffect(() => {
     const dock = dockRef.current;
@@ -165,16 +208,21 @@ export default function MascotBot({ isLight }) {
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
     const uBlink = gl.getUniformLocation(prog, 'uBlink');
+    const uHappy = gl.getUniformLocation(prog, 'uHappy');
     const uLook = gl.getUniformLocation(prog, 'uLook');
     const uPeek = gl.getUniformLocation(prog, 'uPeek');
     const uHover = gl.getUniformLocation(prog, 'uHover');
     const uSquish = gl.getUniformLocation(prog, 'uSquish');
     const uLightHero = gl.getUniformLocation(prog, 'uLightHero');
+    const uThemeTint = gl.getUniformLocation(prog, 'uThemeTint');
     const uGrid = gl.getUniformLocation(prog, 'uGrid');
 
     let blink = 0.0;
     let blinkPhase = 0;
     let doubleBlinkQueued = false;
+
+    let happy = 0.0;
+    let targetHappy = 0.0;
 
     let lookX = 0.25;
     let lookY = -0.15;
@@ -194,17 +242,20 @@ export default function MascotBot({ isLight }) {
     let blinkTimer = 0;
     let doubleBlinkTimer = 0;
     let initialBlinkTimer = 0;
+    let happyTimer = 0;
 
     function drawFrame() {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
       gl.uniform1f(uBlink, blink);
+      gl.uniform1f(uHappy, happy);
       gl.uniform2f(uLook, lookX, lookY);
       gl.uniform1f(uPeek, peek);
       gl.uniform1f(uHover, hover);
       gl.uniform1f(uSquish, squish);
       gl.uniform1f(uLightHero, stateRef.current.isLight ? 1.0 : 0.0);
+      gl.uniform3fv(uThemeTint, stateRef.current.themeTint);
       gl.uniform2f(uGrid, 80.0, 46.0);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -229,6 +280,7 @@ export default function MascotBot({ isLight }) {
         }
       }
 
+      happy += (targetHappy - happy) * 0.22;
       lookX += (targetLookX - lookX) * 0.16;
       lookY += (targetLookY - lookY) * 0.16;
       peek += (targetPeek - peek) * 0.14;
@@ -243,6 +295,7 @@ export default function MascotBot({ isLight }) {
       const settled =
         blinkPhase === 0 &&
         blink === 0.0 &&
+        Math.abs(targetHappy - happy) < 0.003 &&
         Math.abs(targetLookX - lookX) < 0.002 &&
         Math.abs(targetLookY - lookY) < 0.002 &&
         Math.abs(targetPeek - peek) < 0.002 &&
@@ -268,7 +321,7 @@ export default function MascotBot({ isLight }) {
     stateRef.current.wake = wake;
 
     function triggerBlink(allowDouble = true) {
-      if (blinkPhase === 0) {
+      if (blinkPhase === 0 && targetHappy < 0.5) {
         blinkPhase = 1;
         doubleBlinkQueued = allowDouble && Math.random() < 0.28;
         wake();
@@ -305,8 +358,17 @@ export default function MascotBot({ isLight }) {
     };
 
     const handleClick = () => {
-      squishVel = 0.3;
-      triggerBlink(false);
+      squishVel = 0.34;
+      targetHappy = 1.0;
+      window.clearTimeout(happyTimer);
+      happyTimer = window.setTimeout(() => {
+        targetHappy = 0.0;
+        wake();
+      }, 650);
+
+      if (typeof stateRef.current.onShuffle === 'function') {
+        stateRef.current.onShuffle();
+      }
       wake();
     };
 
@@ -340,6 +402,7 @@ export default function MascotBot({ isLight }) {
       window.clearTimeout(blinkTimer);
       window.clearTimeout(doubleBlinkTimer);
       window.clearTimeout(initialBlinkTimer);
+      window.clearTimeout(happyTimer);
       dock.removeEventListener('pointerenter', handlePointerEnter);
       dock.removeEventListener('pointerleave', handlePointerLeave);
       dock.removeEventListener('click', handleClick);
@@ -354,10 +417,20 @@ export default function MascotBot({ isLight }) {
     <div
       className="mascot-dock"
       ref={dockRef}
-      title="Hover & Click"
-      role="img"
-      aria-label="Interactive 8-bit Bayer mascot peeking from hero bottom"
+      role="button"
+      tabIndex={0}
+      aria-label="Click mascot to shuffle hero palette"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          dockRef.current?.click();
+        }
+      }}
     >
+      <div className="mascot-speech" aria-hidden="true">
+        <span>Click to shuffle palette</span>
+        <span className="mascot-speech-spark">✦</span>
+      </div>
       <canvas ref={canvasRef} />
     </div>
   );

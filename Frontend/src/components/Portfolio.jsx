@@ -61,7 +61,7 @@ function getIstTime() {
   }).format(new Date());
 }
 
-export default function Portfolio({ hex, scrollPct, onReplay }) {
+export default function Portfolio({ hex, scrollPct, onReplay, onShuffle }) {
   const containerRef = useRef(null);
   const heroHostRef = useRef(null);
   const lowerRef = useRef(null);
@@ -211,7 +211,7 @@ export default function Portfolio({ hex, scrollPct, onReplay }) {
                 I am a Full-Stack developer in Gujarat, building and scaling web products using AI and modern stacks.
               </h1>
             </div>
-            <MascotBot isLight />
+            <MascotBot isLight hex={hex} onShuffle={onShuffle} />
           </section>
         </div>
       </div>

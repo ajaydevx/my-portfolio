@@ -76,6 +76,7 @@ export default function App() {
         isLight={themeInfo.isLight}
         scrollPct={hud.scrollPct}
         onReplay={handleReplay}
+        onShuffle={() => setShuffleCount((c) => c + 1)}
       />
     </>
   );
