@@ -258,11 +258,12 @@
 .main-world.lower-white .pf-lower-world {
   --bg-main: #ffffff;
   --ink: #0f172a;
-  --ink-muted: #64748b;
+  --ink-muted: #334155;
   --surface: rgba(15, 23, 42, 0.04);
-  --border: rgba(15, 23, 42, 0.12);
+  --border: rgba(15, 23, 42, 0.14);
   background: #ffffff;
   color: var(--ink);
+  -webkit-font-smoothing: auto;
 }
 
 .mascot-dock {
@@ -449,7 +450,7 @@
 }
 
 .work-card p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--ink-muted);
   margin-bottom: 22px;
@@ -499,8 +500,8 @@
 }
 
 .card p {
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.58;
   color: var(--ink-muted);
 }
 
